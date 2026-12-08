@@ -1,5 +1,6 @@
 
 import os
+from datetime import date
 from crewai import Agent, Task, Crew, Process
 from crewai_tools import SerperDevTool
 
@@ -10,71 +11,111 @@ if not os.getenv("OPENAI_API_KEY"):
 if not os.getenv("SERPER_API_KEY"):
     raise ValueError("SERPER_API_KEY is missing")
 
-# Initialize Google search tool
+# Model configuration
+model = os.getenv("MODEL", "openai/gpt-4o-mini")
+
+# Search tool - Researcher only
 search_tool = SerperDevTool()
 
-# Get city from user
-city = input("Enter city for travel news: ")
-
-# Create AI Agent
+# AGENT 1: RESEARCHER
 researcher = Agent(
-    role="Travel News Researcher",
-    goal=f"Find the latest travel news and updates about {city}",
+    role="Technology News Researcher",
+    goal="Find today's top three verified technology news stories.",
     backstory=(
-        "You are an experienced travel researcher. "
-        "You find useful travel updates, attractions, "
-        "events and tourism information."
+        "You are an experienced technology journalist. "
+        "You research AI, software, cybersecurity, gadgets, "
+        "startups and global technology developments. "
+        "You verify publication dates and source links."
     ),
     tools=[search_tool],
     verbose=True,
-    llm=os.getenv("MODEL", "openai/gpt-4o-mini")
+    llm=model
 )
 
-# Create Task
-task = Task(
-    
-description=(
-    f"Find the latest verified travel news about {city}. "
-    "Only include news published between November 8, 2026 "
-    "and December 8, 2026. "
-    "Use Google search date filters where possible. "
-    "Verify the actual publication date of every result. "
-    "Do not use articles from 2023, 2024 or 2025. "
-    "Do not invent publication dates or news. "
-    "Prefer reliable news websites and official tourism sources. "
-    "Include headlines, descriptions, publication dates "
-    "and direct source links. "
-    "If fewer than five recent updates exist, return fewer."
-),
+# AGENT 2: WRITER (NO SEARCH TOOLS)
+writer = Agent(
+    role="Technology Newsletter Writer",
+    goal="Convert research findings into a concise five-line newsletter.",
+    backstory=(
+        "You are a professional technology newsletter editor. "
+        "You write simple, accurate and engaging news summaries. "
+        "You only use the research supplied to you."
+    ),
+    verbose=True,
+    llm=model
+)
 
+# TASK 1: RESEARCH
+find = Task(
     
-expected_output=(
-    "A verified report containing up to five travel news "
-    "updates published between November 8 and December 8, 2026. "
-    "Each update must include its actual publication date, "
-    "headline, description and direct source URL. "
-    "Exclude outdated or unverified information."
-),
+    description=(
+        "Use ONLY the research provided by the Researcher. "
+        "Create a professional technology newsletter in exactly five lines. "
+        "Line 1: A catchy newsletter title. "
+        "Lines 2, 3 and 4: Three numbered technology news stories. "
+        "Each story MUST include its headline, publication date, "
+        "short factual summary and direct source URL. "
+        "Line 5: One concluding sentence explaining why the news matters. "
+        "Preserve the original source URLs and dates exactly. "
+        "Do not invent news, dates or URLs. "
+        "If any source information is missing, clearly state that it is unavailable. "
+        "Do not add blank lines or additional headings."
+    ),
+    expected_output=(
+        "Exactly five lines: one newsletter title, "
+        "three numbered technology news stories containing headlines, "
+        "publication dates, summaries and source URLs, "
+        "and one concluding Why it matters sentence. "
+        "No extra lines."
+    ),
 
     agent=researcher
 )
 
-# Create Crew
+# TASK 2: WRITE NEWSLETTER
+
+write = Task(
+    description=(
+        "Use ONLY the research provided by the Researcher. "
+        "Write a technology newsletter in exactly five lines. "
+        "Line 1: A catchy newsletter title. "
+        "Lines 2, 3 and 4: Three numbered technology news stories. "
+        "Each story must include its headline, publication date, "
+        "short factual summary and direct source URL. "
+        "Preserve source URLs and dates exactly as provided. "
+        "Never invent news, dates or URLs. "
+        "If information is missing, state that it is unavailable. "
+        "Line 5: One concluding Why it matters sentence. "
+        "Do not add blank lines or extra headings."
+    ),
+    expected_output=(
+        "Exactly five lines: one title, three numbered technology "
+        "news stories with headlines, dates, summaries and source URLs, "
+        "and one concluding Why it matters sentence."
+    ),
+    agent=writer,
+    context=[find]
+)
+
+
+# CREATE TWO-AGENT CREW
 crew = Crew(
-    agents=[researcher],
-    tasks=[task],
+    agents=[researcher, writer],
+    tasks=[find, write],
     process=Process.sequential,
     verbose=True
 )
 
-# Execute
+# EXECUTE CREW
 result = crew.kickoff()
 
-print("\n===== TRAVEL NEWS REPORT =====\n")
-print(result)
+newsletter = result.raw if hasattr(result, "raw") else str(result)
 
-# Save report
-with open("travel_news_output.txt", "w", encoding="utf-8") as file:
-    file.write(str(result))
+print("\n===== FINAL TECHNOLOGY NEWSLETTER =====\n")
+print(newsletter)
 
-print("\nReport saved successfully!")
+# SAVE OUTPUT
+with open("tech_newsletter_output.txt", "w", encoding="utf-8") as file:
+    file.write(newsletter)
+
+print("\nNewsletter saved successfully!")
