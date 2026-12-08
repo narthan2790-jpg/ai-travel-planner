@@ -1,144 +1,69 @@
-
-# AI Travel Planner
+# AI Travel Planner & Travel News Research Agent
 
 ## Project Overview
-The AI Travel Planner is a Python-based application developed using CrewAI and OpenAI. It uses an AI travel planning agent to recommend tourist attractions based on the city entered by the user.
+This project demonstrates AI-powered travel planning and travel news research using Python, CrewAI and OpenAI.
 
-## Features
+## Project 1: AI Travel Planner
 - Accepts a city name from the user.
-- Uses CrewAI to execute the travel planning task.
-- Generates exactly three tourist attractions.
-- Provides a short description of each attraction.
-- Suggests the best time to visit each attraction.
-- Displays the generated travel plan in the terminal.
+- Uses a CrewAI agent to recommend exactly three tourist attractions.
+- Provides descriptions and the best time to visit.
+- Displays the travel plan in the terminal.
 - Saves the travel plan into a text file.
+
+## Project 2: AI Travel News Research Agent
+- Accepts a city name from the user.
+- Uses CrewAI agents and web search tools.
+- Researches recent travel news published within the last 30 days.
+- Collects headlines, descriptions, publication dates and source links.
+- Saves the research report into a text file.
 
 ## Technologies Used
 - Python
 - CrewAI
+- CrewAI Tools
 - OpenAI API
+- Serper API
 - Visual Studio Code
+- Git and GitHub
 
-## Project Structure
+## Project Files
+- `travel_planner.py` – AI Travel Planner source code.
+- `news_crew.py` – Travel News Research Agent source code.
+- `requirements.txt` – Python dependencies.
+- `travel_plan_output.txt` – Generated travel plan.
+- `travel_news_output.txt` – Generated travel news report.
+- `execution_screenshot.png` – Project execution screenshot.
+- `README.md` – Project documentation.
+- `.gitignore` – Files excluded from Git tracking.
 
-travel-planner/
-- travel_planner.py
-- travel_plan_chennai.txt
-- travel_plan_bengaluru.txt
-- travel_plan_hyderabad.txt
-- requirements.txt
-- README.md
+## Installation and Execution
 
-## Installation
-
-1. Install Python.
-2. Create a virtual environment.
-3. Install the required Python packages.
-
+### 1. Clone the repository
 ```bash
-pip install crewai
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd ai-travel-planner
 ```
 
-## API Configuration
+### 2. Install dependencies
+```bash
+pip install -r requirements.txt
+```
 
-Configure your OpenAI API key as an environment variable:
+### 3. Configure API keys
+Set your OPENAI_API_KEY and SERPER_API_KEY environment variables before running the applications.
 
-OPENAI_API_KEY
-
-Never upload your API key to GitHub.
-
-## How to Run
-
-Execute:
-
+### 4. Run AI Travel Planner
 ```bash
 python travel_planner.py
 ```
 
-Enter the city name when prompted.
-
-## Test Results
-
-The application was tested with:
-
-1. Chennai
-2. Bengaluru
-3. Hyderabad
-
-Each test generated three tourist attractions with descriptions and recommended visiting times.
-
-## Conclusion
-
-This project demonstrates how CrewAI and OpenAI can be used to build an AI-powered travel planning application.
-
-# AI Travel Planner
-
-## Project Overview
-The AI Travel Planner is a Python-based application developed using CrewAI and OpenAI. It uses an AI travel planning agent to recommend tourist attractions based on the city entered by the user.
-
-## Features
-- Accepts a city name from the user.
-- Uses CrewAI to execute the travel planning task.
-- Generates exactly three tourist attractions.
-- Provides a short description of each attraction.
-- Suggests the best time to visit each attraction.
-- Displays the generated travel plan in the terminal.
-- Saves the travel plan into a text file.
-
-## Technologies Used
-- Python
-- CrewAI
-- OpenAI API
-- Visual Studio Code
-
-## Project Structure
-
-travel-planner/
-- travel_planner.py
-- travel_plan_chennai.txt
-- travel_plan_bengaluru.txt
-- travel_plan_hyderabad.txt
-- requirements.txt
-- README.md
-
-## Installation
-
-1. Install Python.
-2. Create a virtual environment.
-3. Install the required Python packages.
-
+### 5. Run Travel News Agent
 ```bash
-pip install crewai
+python news_crew.py
 ```
 
-## API Configuration
+## Security
+Never upload API keys, passwords or `.env` files to GitHub.
 
-Configure your OpenAI API key as an environment variable:
-
-OPENAI_API_KEY
-
-Never upload your API key to GitHub.
-
-## How to Run
-
-Execute:
-
-```bash
-python travel_planner.py
-```
-
-Enter the city name when prompted.
-
-## Test Results
-
-The application was tested with:
-
-1. Chennai
-2. Bengaluru
-3. Hyderabad
-
-Each test generated three tourist attractions with descriptions and recommended visiting times.
-
-## Conclusion
-
-This project demonstrates how CrewAI and OpenAI can be used to build an AI-powered travel planning application.
+## Author
+AI Travel Planner Assignment
