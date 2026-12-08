@@ -15,7 +15,9 @@ if not os.getenv("SERPER_API_KEY"):
 model = os.getenv("MODEL", "openai/gpt-4o-mini")
 
 # Search tool - Researcher only
-search_tool = SerperDevTool()
+search_tool = SerperDevTool(
+    n_results=10
+)
 
 # AGENT 1: RESEARCHER
 researcher = Agent(
@@ -45,53 +47,59 @@ writer = Agent(
     llm=model
 )
 
+
 # TASK 1: RESEARCH
 find = Task(
-    
     description=(
-        "Use ONLY the research provided by the Researcher. "
-        "Create a professional technology newsletter in exactly five lines. "
-        "Line 1: A catchy newsletter title. "
-        "Lines 2, 3 and 4: Three numbered technology news stories. "
-        "Each story MUST include its headline, publication date, "
-        "short factual summary and direct source URL. "
-        "Line 5: One concluding sentence explaining why the news matters. "
-        "Preserve the original source URLs and dates exactly. "
-        "Do not invent news, dates or URLs. "
-        "If any source information is missing, clearly state that it is unavailable. "
-        "Do not add blank lines or additional headings."
+        f"Today's date is {date.today().isoformat()}. "
+        "You are a technology news researcher. "
+        "Use SerperDevTool to search the live web for "
+        "the latest technology news. "
+        "Search for articles published within the last "
+        "30 days only. "
+        "Prioritize news published in December 2026. "
+        "Search topics including Artificial Intelligence, "
+        "software, cybersecurity, gadgets and major "
+        "technology companies. "
+        "Verify the actual publication date from each "
+        "original news source. "
+        "Reject all articles published before "
+        "the last 30 days. "
+        "Never use historical news or outdated articles. "
+        "Never invent headlines, dates or URLs. "
+        "Return exactly three verified news stories, "
+        "each with its headline, publication date, "
+        "factual summary and direct source URL."
     ),
     expected_output=(
-        "Exactly five lines: one newsletter title, "
-        "three numbered technology news stories containing headlines, "
-        "publication dates, summaries and source URLs, "
-        "and one concluding Why it matters sentence. "
-        "No extra lines."
+        "Exactly three verified technology news stories "
+        "published within the last 30 days, each with "
+        "a headline, publication date, summary "
+        "and original source URL."
     ),
-
     agent=researcher
 )
 
-# TASK 2: WRITE NEWSLETTER
 
+
+# TASK 2: WRITE NEWSLETTER
 write = Task(
     description=(
-        "Use ONLY the research provided by the Researcher. "
-        "Write a technology newsletter in exactly five lines. "
-        "Line 1: A catchy newsletter title. "
-        "Lines 2, 3 and 4: Three numbered technology news stories. "
-        "Each story must include its headline, publication date, "
-        "short factual summary and direct source URL. "
-        "Preserve source URLs and dates exactly as provided. "
-        "Never invent news, dates or URLs. "
-        "If information is missing, state that it is unavailable. "
-        "Line 5: One concluding Why it matters sentence. "
-        "Do not add blank lines or extra headings."
+        "Using only the three verified news stories supplied by the Researcher, "
+        "write exactly three specific technology news stories. "
+        "Each story must include its headline, publisher, verified publication date, "
+        "brief factual summary and original source URL. "
+        "Never invent dates, publishers, facts or URLs. "
+        "Exclude any story whose source cannot be verified. "
+        "Finish with one short overall explanation of why the stories matter."
     ),
     expected_output=(
-        "Exactly five lines: one title, three numbered technology "
-        "news stories with headlines, dates, summaries and source URLs, "
-        "and one concluding Why it matters sentence."
+        "Exactly 5 physical lines, with no extra blank lines:\n"
+        "Line 1: Tech in 5 lines\n"
+        "Line 2: 1. Headline | Publisher | Date | Summary | Source URL\n"
+        "Line 3: 2. Headline | Publisher | Date | Summary | Source URL\n"
+        "Line 4: 3. Headline | Publisher | Date | Summary | Source URL\n"
+        "Line 5: Why it matters: Short overall takeaway."
     ),
     agent=writer,
     context=[find]
